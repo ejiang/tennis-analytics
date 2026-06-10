@@ -1,0 +1,17 @@
+A few ideas across different effort levels:
+
+Low effort, high visual impact
+
+Surface color coding on match tables — Hard=blue, Clay=terracotta, Grass=green. Makes rows instantly scannable without reading the text
+Rank movement arrows on the rankings page (↑3 ↓1 —) by comparing to the previous week's date
+Country flags next to IOC codes using flag emoji (there's a reliable IOC→emoji mapping)
+Medium effort, genuinely useful
+
+H2H summary card on the Matches page when two players are selected — "Federer leads Nadal 16–14" with a surface breakdown. The data is all there
+Tournament page — click a tournament name anywhere and see all editions, the draw, match results. You have tourney_id everywhere already
+Cache rankings/countries — that query takes 110ms and the result never changes. A simple in-memory cache at server startup would make every rankings page load faster
+Higher effort, most impressive
+
+Ranking history chart on the player profile — rank over time as a line chart (recharts or Victory). The rankings table has the full history for every player, so the data is all there
+Player comparison — pick two players side by side, career stats, head-to-head record, surface win%, peak rank
+Personally I'd start with surface colors since it's maybe 20 lines and makes the whole app feel more polished, then the H2H summary card since the matches page feels a bit bare when two players are selected. What sounds appealing to you?

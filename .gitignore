@@ -1,0 +1,24 @@
+# Large data files
+tennis_atp/*.csv
+tennis_atp/*.db
+tennis_atp/*.db-wal
+tennis_atp/*.db-shm
+
+# Secrets
+.env
+.env.local
+.env.*.local
+
+# Dependencies
+node_modules/
+
+# Next.js build output
+.next/
+out/
+
+# Build artifacts
+dist/
+
+# OS / editor
+.DS_Store
+*.swp
