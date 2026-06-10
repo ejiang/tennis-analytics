@@ -1,14 +1,23 @@
 import { db } from '../database.js'
 
+let cachedYears = null
+let cachedCountries = null
+
 export default async function rankingsRoutes(fastify) {
   fastify.get('/rankings/years', async () => {
-    const rows = await db.getRankingYears()
-    return rows.map((r) => r.year)
+    if (!cachedYears) {
+      const rows = await db.getRankingYears()
+      cachedYears = rows.map((r) => r.year)
+    }
+    return cachedYears
   })
 
   fastify.get('/rankings/countries', async () => {
-    const rows = await db.getRankingCountries()
-    return rows.map((r) => r.ioc)
+    if (!cachedCountries) {
+      const rows = await db.getRankingCountries()
+      cachedCountries = rows.map((r) => r.ioc)
+    }
+    return cachedCountries
   })
 
   fastify.get('/rankings', async (req, reply) => {
