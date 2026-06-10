@@ -292,11 +292,10 @@ export const db = {
 
   getRankingCountries() {
     return all<CountryRow>(`
-      SELECT DISTINCT p.ioc
-      FROM rankings r
-      JOIN players p ON r.player_id = p.player_id
-      WHERE p.ioc IS NOT NULL
-      ORDER BY p.ioc
+      SELECT DISTINCT ioc
+      FROM players
+      WHERE ioc IS NOT NULL
+      ORDER BY ioc
     `)
   },
 
