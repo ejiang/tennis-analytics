@@ -1,8 +1,24 @@
 import pg from 'pg'
 
-const { Pool } = pg
+const { Pool, types } = pg
+
+// node-postgres returns BIGINT/NUMERIC as strings by default (to avoid silent
+// precision loss on huge values) — but our SUM()/COUNT() aggregates are always
+// small counts, and nlquery's row-contract validation (Zod z.number()) expects
+// actual numbers. LLM-generated SQL can't be relied on to always cast ::int,
+// so fix this at the driver level rather than per-query.
+types.setTypeParser(20, (val) => parseInt(val, 10)) // int8/bigint
+types.setTypeParser(1700, (val) => parseFloat(val)) // numeric
 
 const pool = new Pool({ connectionString: process.env.DATABASE_URL })
+
+// Separate pool for nlquery's LLM-generated SQL: bounded statement timeout so
+// a slow/runaway generated query can't hang a connection indefinitely. See
+// nlquery/sqlGuard.ts for the parser-based allowlist that runs before this.
+const nlQueryPool = new Pool({
+  connectionString: process.env.DATABASE_URL,
+  statement_timeout: 5000,
+})
 
 async function all<T>(sql: string, params: unknown[] = []): Promise<T[]> {
   const { rows } = await pool.query<T & pg.QueryResultRow>(sql, params)
@@ -12,6 +28,11 @@ async function all<T>(sql: string, params: unknown[] = []): Promise<T[]> {
 async function get<T>(sql: string, params: unknown[] = []): Promise<T | null> {
   const { rows } = await pool.query<T & pg.QueryResultRow>(sql, params)
   return rows[0] ?? null
+}
+
+export async function runReadOnlySql<T = Record<string, unknown>>(sql: string): Promise<T[]> {
+  const { rows } = await nlQueryPool.query<T & pg.QueryResultRow>(sql)
+  return rows
 }
 
 export interface PlayerSearchRow {
@@ -366,5 +387,15 @@ export const db = {
         AND match_type = 'main'
       ORDER BY tourney_id, tourney_date
     `, [year_start, year_end])
+  },
+
+  searchTournaments({ q, limit_n }: { q: string; limit_n: number }) {
+    return all<TournamentRow>(`
+      SELECT DISTINCT ON (tourney_id) tourney_id, tourney_name
+      FROM matches
+      WHERE tourney_name ILIKE '%' || $1 || '%'
+      ORDER BY tourney_id, tourney_date DESC
+      LIMIT $2
+    `, [q, limit_n])
   },
 }

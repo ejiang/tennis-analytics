@@ -8,6 +8,7 @@ const TABS = [
   { label: 'Players',  href: '/players' },
   { label: 'Matches',  href: '/matches' },
   { label: 'Doubles',  href: '/doubles' },
+  { label: 'Ask',      href: '/ask' },
 ]
 
 export default function TabNav() {

@@ -1,6 +1,7 @@
 import { Suspense } from 'react'
 import Link from 'next/link'
 import DoublesFilters from './DoublesFilters'
+import PlayerModal from '@/app/components/PlayerModal'
 import { API_URL } from '@/lib/api'
 
 const LIMIT = 50
@@ -103,12 +104,20 @@ export default async function DoublesPage({ searchParams }: PageProps<'/doubles'
               <td className="py-2 text-muted-foreground hidden sm:table-cell">{m.surface}</td>
               <td className="py-2 text-muted-foreground">{m.round}</td>
               <td className="py-2">
-                <div>{m.winner1_name}</div>
-                <div className="text-muted-foreground">{m.winner2_name}</div>
+                <div>
+                  <PlayerModal playerId={m.winner1_id} displayName={m.winner1_name} rank={m.winner1_rank ?? 0} />
+                </div>
+                <div className="text-muted-foreground">
+                  <PlayerModal playerId={m.winner2_id} displayName={m.winner2_name} rank={m.winner2_rank ?? 0} />
+                </div>
               </td>
               <td className="py-2">
-                <div>{m.loser1_name}</div>
-                <div className="text-muted-foreground">{m.loser2_name}</div>
+                <div>
+                  <PlayerModal playerId={m.loser1_id} displayName={m.loser1_name} rank={m.loser1_rank ?? 0} />
+                </div>
+                <div className="text-muted-foreground">
+                  <PlayerModal playerId={m.loser2_id} displayName={m.loser2_name} rank={m.loser2_rank ?? 0} />
+                </div>
               </td>
               <td className="py-2 text-right tabular-nums text-muted-foreground">{m.score ?? '—'}</td>
             </tr>
