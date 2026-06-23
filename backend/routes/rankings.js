@@ -41,7 +41,11 @@ export default async function rankingsRoutes(fastify) {
     }
 
     const ioc = req.query.ioc?.toUpperCase().trim() || null
-    const prevRow = await db.getPrevRankingDate({ ranking_date })
+    const prevYear = Math.floor(ranking_date / 10000) - 1
+    const prevRow = await db.getLatestRankingDateForYear({
+      year_start: prevYear * 10000 + 101,
+      year_end:   prevYear * 10000 + 1231,
+    })
     const prev_date = prevRow?.ranking_date ?? null
     const rankings = await db.getRankings({ ranking_date, prev_date, limit_n, offset, ioc })
     return { ranking_date, limit: limit_n, offset, rankings }
