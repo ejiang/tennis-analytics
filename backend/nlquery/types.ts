@@ -19,6 +19,7 @@ export interface NeedsClarificationResult {
   status: 'needs_clarification'
   message: string
   candidates: { mention: string; type: 'player' | 'tournament'; options: EntityOption[] }[]
+  autoResolved: ResolvedEntity[]
 }
 
 export interface ErrorResult {

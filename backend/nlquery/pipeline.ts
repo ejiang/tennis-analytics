@@ -3,28 +3,31 @@ import { entityResolution } from './steps/entityResolution.js'
 import { coverageCheck } from './steps/coverageCheck.js'
 import { classifyAndGenerateSql } from './steps/classifyAndGenerateSql.js'
 import { executeSql } from './steps/executeSql.js'
-import type { PipelineResult } from './types.js'
+import type { PipelineResult, ResolvedEntity } from './types.js'
 
 const MAX_SQL_ATTEMPTS = 2
 
-export async function runPipeline(question: string): Promise<PipelineResult> {
+export async function runPipeline(question: string, preResolved: ResolvedEntity[] = []): Promise<PipelineResult> {
   const scope = await scopeDetection(question)
   console.log('[nlquery] scope', scope)
   if (!scope.in_scope) {
     return { status: 'out_of_scope', reason: scope.reason }
   }
 
-  const entities = await entityResolution(question)
+  const entities = preResolved.length > 0
+    ? { resolved: preResolved, ambiguous: [], unresolved: [] }
+    : await entityResolution(question)
   console.log('[nlquery] entities', entities)
   if (entities.ambiguous.length > 0 || entities.unresolved.length > 0) {
     const candidates = [
       ...entities.ambiguous.map((a) => ({ mention: a.mention, type: a.type, options: a.options })),
-      ...entities.unresolved.map((u) => ({ mention: u.mention, type: u.type, options: [] })),
+      ...entities.unresolved.map((u) => ({ mention: u.mention, type: u.type, options: [] as import('./types.js').EntityOption[] })),
     ]
     return {
       status: 'needs_clarification',
       message: `Couldn't confidently resolve: ${candidates.map((c) => `"${c.mention}"`).join(', ')}`,
       candidates,
+      autoResolved: entities.resolved,
     }
   }
 

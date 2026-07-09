@@ -4,13 +4,13 @@ import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { API_URL } from '@/lib/api'
 import ResultView from './ResultView'
-import type { AskResult } from './types'
+import type { AskResult, ResolvedEntity } from './types'
 
 const EXAMPLES = [
-  'How many matches did Alcaraz win in 2024?',
+  'How many matches did Alcaraz win in 2021?',
   'Who was ranked #1 at the end of 2024 vs end of 2025?',
   'Clay court Grand Slam finals in 2023',
-  'Federer vs Nadal head to head',
+  'Tien vs Medvedev head to head',
   "What's Djokovic's win percentage by surface?",
   "How has Novak Djokovic's ranking changed in 2023?",
 ]
@@ -20,7 +20,7 @@ export default function AskPage() {
   const [loading, setLoading] = useState(false)
   const [result, setResult] = useState<AskResult | null>(null)
 
-  async function ask(q: string) {
+  async function ask(q: string, resolutions?: ResolvedEntity[]) {
     if (!q.trim() || loading) return
     setLoading(true)
     setResult(null)
@@ -28,7 +28,7 @@ export default function AskPage() {
       const res = await fetch(`${API_URL}/nlquery`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ question: q }),
+        body: JSON.stringify({ question: q, ...(resolutions ? { resolutions } : {}) }),
       })
       const data = await res.json()
       setResult(data)
@@ -81,7 +81,7 @@ export default function AskPage() {
         ))}
       </div>
 
-      {result && <ResultView result={result} />}
+      {result && <ResultView result={result} onClarify={(resolutions) => ask(question, resolutions)} />}
     </div>
   )
 }

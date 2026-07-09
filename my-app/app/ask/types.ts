@@ -1,3 +1,10 @@
+export interface ResolvedEntity {
+  mention: string
+  type: 'player' | 'tournament'
+  id: number | string
+  label: string
+}
+
 export type TemplateId =
   | 'single_value'
   | 'player_card'
@@ -20,6 +27,7 @@ export type AskResult =
       status: 'needs_clarification'
       message: string
       candidates: { mention: string; type: 'player' | 'tournament'; options: EntityOption[] }[]
+      autoResolved?: ResolvedEntity[]
     }
   | { status: 'error'; message: string }
   | { status: 'ok'; template: TemplateId; summary: string; rows: Record<string, unknown>[] }

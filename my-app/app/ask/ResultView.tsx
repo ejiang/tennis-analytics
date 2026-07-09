@@ -1,4 +1,3 @@
-import { Badge } from '@/components/ui/badge'
 import InfoMessage from './templates/InfoMessage'
 import SingleValue from './templates/SingleValue'
 import PlayerCard, { type PlayerRow } from './templates/PlayerCard'
@@ -8,9 +7,15 @@ import MatchCard, { type MatchCardRow } from './templates/MatchCard'
 import StatBreakdown, { type StatBreakdownRow } from './templates/StatBreakdown'
 import TrendChart, { type TrendPointRow } from './templates/TrendChart'
 import ResultTable from './templates/ResultTable'
-import type { AskResult } from './types'
+import ClarificationPicker from './templates/ClarificationPicker'
+import type { AskResult, ResolvedEntity } from './types'
 
-export default function ResultView({ result }: { result: AskResult }) {
+interface Props {
+  result: AskResult
+  onClarify?: (resolutions: ResolvedEntity[]) => void
+}
+
+export default function ResultView({ result, onClarify }: Props) {
   switch (result.status) {
     case 'out_of_scope':
       return <InfoMessage status={result.status} message={result.reason} />
@@ -22,20 +27,18 @@ export default function ResultView({ result }: { result: AskResult }) {
       return (
         <div className="space-y-3">
           <InfoMessage status={result.status} message={result.message} />
-          {result.candidates.map((c) => (
-            <div key={c.mention} className="text-sm">
-              <span className="text-muted-foreground">&ldquo;{c.mention}&rdquo; could be: </span>
-              {c.options.length === 0 ? (
-                <span className="text-muted-foreground">no matches found</span>
-              ) : (
-                c.options.map((o) => (
-                  <Badge key={o.id} variant="outline" className="mr-1">
-                    {o.label}
-                  </Badge>
-                ))
-              )}
-            </div>
-          ))}
+          {onClarify ? (
+            <ClarificationPicker
+              candidates={result.candidates}
+              onResolved={(picks) => onClarify([...(result.autoResolved ?? []), ...picks])}
+            />
+          ) : (
+            result.candidates.map((c) => (
+              <div key={c.mention} className="text-sm text-muted-foreground">
+                &ldquo;{c.mention}&rdquo;: {c.options.map((o) => o.label).join(', ') || 'no matches found'}
+              </div>
+            ))
+          )}
         </div>
       )
     case 'ok': {
